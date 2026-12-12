@@ -3,8 +3,8 @@
   const KEY = "family-hub-v1";
   const TZ = "Asia/Bangkok";
   const PALETTE = [
-    "#C4502A", "#3D6B4F", "#2F5D8A", "#8B5A2B", "#6B4C7A",
-    "#B85C38", "#4A7C6F", "#C47B2C", "#5C6B7A", "#A33B5A",
+    "#4F46E5", "#059669", "#0284C7", "#D97706", "#E11D48",
+    "#7C3AED", "#0D9488", "#EA580C", "#475569", "#DB2777",
   ];
   const NOTE_COLORS = ["#F4E4A4", "#F6C9B8", "#CDE4D4", "#D5D4F0", "#F3D6E4", "#F8E0B0"];
   const DEFAULT_CATS = ["groceries", "bills", "school", "transport", "health", "fun", "other"];
@@ -13,13 +13,12 @@
   const SHIFT_LABELS = ["Work", "School", "Day off", "Errand", "Travel"];
   const ROUTES = ["home", "calendars", "work", "lists", "finance", "members", "settings"];
   const NAV = [
-    ["home", "🏠", "Home"],
-    ["calendars", "📅", "Calendars"],
-    ["work", "🕐", "Work"],
-    ["lists", "📝", "Lists"],
-    ["finance", "฿", "Money"],
-    ["members", "👥", "Family"],
-    ["settings", "⚙️", "Settings"],
+    ["home", "layout", "Today"],
+    ["calendars", "calendar", "Calendars"],
+    ["work", "briefcase", "Work"],
+    ["lists", "checks", "Lists"],
+    ["finance", "wallet", "Money"],
+    ["members", "users", "Family"],
   ];
 
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -31,6 +30,40 @@
     return String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
     );
+  }
+
+  function icon(name, cls) {
+    const paths = {
+      home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      layout: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+      calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+      briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+      checks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+      wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
+      utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    };
+    return `<svg class="ico ${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
+  }
+
+  function normalizeMeals(raw) {
+    const out = ["", "", "", "", "", "", ""];
+    if (Array.isArray(raw)) {
+      for (let i = 0; i < 7; i++) out[i] = String(raw[i] ?? "").trim().slice(0, 80);
+      return out;
+    }
+    if (raw && typeof raw === "object") {
+      DAYS.forEach((name, i) => {
+        const v = raw[name] ?? raw[name.toLowerCase()] ?? raw[String(i)];
+        if (v != null && String(v).trim()) out[i] = String(v).trim().slice(0, 80);
+      });
+    }
+    return out;
   }
 
   function luminance(hex) {
@@ -55,12 +88,14 @@
       items: [],
       notes: [],
       tx: [],
+      meals: ["", "", "", "", "", "", ""],
       categories: DEFAULT_CATS.slice(),
       budgets: {},
       settings: {
         theme: "system",
         calendarView: "single",
         listTab: "shopping",
+        quickTab: "chores",
         selectedCal: null,
       },
     };
@@ -82,6 +117,7 @@
         items: Array.isArray(s.items) ? s.items : [],
         notes: Array.isArray(s.notes) ? s.notes : [],
         tx: Array.isArray(s.tx) ? s.tx : [],
+        meals: normalizeMeals(s.meals),
         categories: Array.isArray(s.categories) && s.categories.length ? s.categories : d.categories,
         budgets: s.budgets && typeof s.budgets === "object" ? s.budgets : {},
         settings: { ...d.settings, ...(s.settings || {}) },
@@ -92,8 +128,13 @@
   }
 
   let state = load();
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (raw && !Array.isArray(raw.meals)) save();
+  } catch {
+    /* keep the in-memory copy if storage is unreadable */
+  }
   let route = "home";
-  let navOpen = false;
   let clockTimer = null;
   let toastTimer = null;
 
@@ -183,6 +224,27 @@
     }).format(parseISO(iso));
   }
 
+  function formatMonth(mk) {
+    const [y, m] = String(mk || "").split("-").map(Number);
+    if (!y || !m) return String(mk || "");
+    return new Intl.DateTimeFormat("en-GB", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(y, m - 1, 1)));
+  }
+
+  function clockLine() {
+    const p = tzParts();
+    const when = new Intl.DateTimeFormat("en-GB", {
+      timeZone: TZ,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }).format(new Date());
+    return `${when} · ${p.hour}:${p.minute}:${p.second} · Bangkok`;
+  }
+
   function greeting(hour) {
     const h = Number(hour);
     if (h < 12) return "Good morning";
@@ -221,7 +283,7 @@
     }
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "dark" ? "#161310" : "#C45C32";
+    if (meta) meta.content = theme === "dark" ? "#020617" : "#4f46e5";
   }
 
   function toast(msg) {
@@ -346,7 +408,6 @@
 
   function setRoute(r) {
     route = ROUTES.includes(r) ? r : "home";
-    navOpen = false;
     location.hash = route;
     render();
   }
@@ -358,33 +419,53 @@
 
   /* Views */
 
-  function shell(title, body) {
-    const firstRun = state.members.length === 0;
-    if (firstRun) return welcomeView();
+  function shell(title, body, sub) {
+    if (state.members.length === 0) return welcomeView();
     return `
-      ${navOpen ? `<button class="scrim" data-act="close-nav" aria-label="Close menu"></button>` : ""}
-      <aside class="nav ${navOpen ? "open" : ""}" aria-label="Sections">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">🏠</div>
-          <div>
-            <strong>Family Hub</strong>
-            <span>Chiang Rai</span>
+      <header class="top">
+        <div class="top-inner">
+          <div class="top-row">
+            <div class="brand">
+              <div class="brand-mark" aria-hidden="true">${icon("home")}</div>
+              <div>
+                <div class="brand-title">Family Hub <span class="badge">Chiang Rai</span></div>
+                <p class="live" id="live-clock">${esc(clockLine())}</p>
+              </div>
+            </div>
+            <div class="family-bar">
+              <div class="avatars">
+                ${state.members
+                  .map(
+                    (m) =>
+                      `<button type="button" class="avatar-btn" data-act="edit-member" data-id="${esc(m.id)}" title="${esc(m.name)} · ${esc(m.role)}" aria-label="Edit ${esc(m.name)}">${avatarHTML(m, 32)}</button>`
+                  )
+                  .join("")}
+              </div>
+              <button type="button" class="btn sm add-member" data-act="add-member" aria-label="Add member">${icon("user-plus")}<span>Add member</span></button>
+            </div>
+            <div class="top-actions">
+              <button type="button" class="icon-btn ${route === "settings" ? "on" : ""}" data-act="nav" data-to="settings" aria-label="Settings" ${route === "settings" ? 'aria-current="page"' : ""}>${icon("settings")}</button>
+              <button type="button" class="icon-btn" data-act="toggle-theme" aria-label="Toggle colour theme">
+                <span class="only-light">${icon("sun")}</span>
+                <span class="only-dark">${icon("moon")}</span>
+              </button>
+            </div>
           </div>
+          <nav class="tabs" aria-label="Sections">
+            ${NAV.map(
+              ([id, name, label]) =>
+                `<button type="button" class="tab" data-act="nav" data-to="${id}" ${route === id ? 'aria-current="page"' : ""}>${icon(name)} ${esc(label)}</button>`
+            ).join("")}
+          </nav>
         </div>
-        ${NAV.map(
-          ([id, ico, label]) =>
-            `<button type="button" class="nav-btn ${route === id ? "active" : ""}" data-act="nav" data-to="${id}" ${route === id ? 'aria-current="page"' : ""}>
-              <span class="ico">${ico}</span> ${label}
-            </button>`
-        ).join("")}
-      </aside>
-      <div class="shell">
-        <header class="topbar">
-          <button type="button" class="icon-btn" data-act="open-nav" aria-label="Open menu">☰</button>
+      </header>
+      <main class="main">
+        <div class="page-intro">
           <h1>${esc(title)}</h1>
-        </header>
-        <main class="main">${body}</main>
-      </div>`;
+          ${sub ? `<p>${esc(sub)}</p>` : ""}
+        </div>
+        ${body}
+      </main>`;
   }
 
   function welcomeView() {
@@ -392,13 +473,13 @@
     return `
       <div class="welcome">
         <div class="welcome-card">
-          <div class="mark" aria-hidden="true">🏠</div>
+          <div class="mark" aria-hidden="true">${icon("home")}</div>
           <h1>Family Hub</h1>
-          <p class="lede">One place for calendars, work, lists and household money. Add the first family member to begin.</p>
+          <p class="lede">Calendars, work, lists and household money, saved in this browser. Add the first family member to begin.</p>
           <form data-form="first-member">
             <div class="field">
               <label for="w-name">Name</label>
-              <input id="w-name" name="name" type="text" required maxlength="40" autocomplete="name" placeholder="e.g. Jan" />
+              <input id="w-name" name="name" type="text" required maxlength="40" autocomplete="name" placeholder="First name" />
             </div>
             <div class="field">
               <label for="w-role">Role</label>
@@ -420,82 +501,280 @@
       </div>`;
   }
 
+  function mealsEditorHTML() {
+    const todayDow = dowMonday(todayISO());
+    const meals = Array.isArray(state.meals) ? state.meals : normalizeMeals(state.meals);
+    return `
+      <div class="meal-list">
+        ${DAYS.map((name, i) => `
+          <label class="meal-row ${i === todayDow ? "is-today" : ""}">
+            <span class="meal-day">${esc(name.slice(0, 3))}${i === todayDow ? "<em>Today</em>" : ""}</span>
+            <input data-act="meal" data-day="${i}" type="text" maxlength="80" value="${esc(meals[i] || "")}" placeholder="Dinner" autocomplete="off" aria-label="${esc(name)} dinner" />
+          </label>`).join("")}
+      </div>
+      <p class="hint">Saved in this browser as you type.</p>`;
+  }
+
+  function describeShift(s) {
+    const when = s.repeat ? (DAYS[Number(s.dow)] || "").slice(0, 3) : s.date ? formatShort(s.date) : "";
+    return `${when} ${s.start}–${s.end} ${s.label}${s.note ? " · " + s.note : ""}`;
+  }
+
   function homeView() {
     const p = tzParts();
     const iso = todayISO();
-    const working = workingToday(iso);
-    const upcoming = state.items.filter((i) => !i.done).slice(0, 8);
     const mk = monthKey();
-    const monthTx = state.tx.filter((t) => (t.date || "").startsWith(mk));
-    const income = monthTx.filter((t) => t.type === "income").reduce((a, t) => a + Number(t.amount || 0), 0);
-    const expense = monthTx.filter((t) => t.type === "expense").reduce((a, t) => a + Number(t.amount || 0), 0);
-    const names = state.members.map((m) => m.name).slice(0, 4);
-    const greetLine = names.length ? `${greeting(p.hour)}` : greeting(p.hour);
+    const rows = state.tx.filter((t) => (t.date || "").startsWith(mk));
+    const income = rows.filter((t) => t.type === "income").reduce((a, t) => a + Number(t.amount || 0), 0);
+    const expense = rows.filter((t) => t.type === "expense").reduce((a, t) => a + Number(t.amount || 0), 0);
+    const budgets = state.budgets[mk] || {};
+    const cap = state.categories.reduce((a, c) => a + Number(budgets[c] || 0), 0);
+    const left = cap > 0 ? cap - expense : income - expense;
+    const pct = cap > 0 ? Math.min(100, Math.round((expense / cap) * 100)) : 0;
+    const over = cap > 0 && expense > cap;
+    const openChores = state.items.filter((i) => i.list === "chores" && !i.done).length;
+    const quickTab = ["shopping", "todo", "chores"].includes(state.settings.quickTab) ? state.settings.quickTab : "chores";
+    const quickItems = state.items.filter((i) => i.list === quickTab);
+    const monday = mondayOf(iso);
+    const sunday = addDays(monday, 6);
+    const todayDow = dowMonday(iso);
+    const selected = state.calendars.find((c) => c.id === state.settings.selectedCal) || state.calendars[0];
+    const recent = rows
+      .slice()
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+      .slice(0, 5);
 
-    return shell(
-      "Today",
-      `
-      <section class="hero">
-        <div class="kicker">Chiang Rai · Asia/Bangkok</div>
-        <h1>${esc(greetLine)}</h1>
-        <div class="clock" id="live-clock">${esc(p.hour)}:${esc(p.minute)}:${esc(p.second)}</div>
-        <p class="sub">${esc(formatLong(iso))}</p>
-      </section>
-      <div class="cards-2">
-        <section class="card">
+    const weekCards = state.members
+      .map((m) => {
+        const shifts = state.shifts.filter((s) => {
+          if (s.memberId !== m.id) return false;
+          if (s.repeat) return true;
+          return s.date >= monday && s.date <= sunday;
+        });
+        const onToday = shifts.some(
+          (s) => isWorkingShift(s) && (s.repeat ? Number(s.dow) === todayDow : s.date === iso)
+        );
+        return { m, shifts, onToday };
+      })
+      .filter((x) => x.shifts.length);
+
+    const calCard = !state.calendars.length
+      ? `<section class="card">
           <div class="section-head">
-            <h2>Who is working today</h2>
+            <h2>${icon("calendar", "c-indigo")} Shared calendars</h2>
+            <button type="button" class="btn sm" data-act="add-calendar">Add calendar</button>
+          </div>
+          <div class="empty"><p>No calendars yet. Paste a Google Calendar embed link to show it here.</p></div>
+        </section>`
+      : `<section class="card cal-card" style="--c:${esc(selected.color)}">
+          <div class="section-head">
+            <h2>${icon("calendar", "c-indigo")} ${esc(selected.name)}</h2>
+            <div class="row">
+              <button type="button" class="btn ghost sm" data-act="nav" data-to="calendars">Manage</button>
+              <button type="button" class="btn sm" data-act="add-calendar">Add</button>
+            </div>
           </div>
           ${
-            working.length
-              ? `<div class="who-grid">${working
-                  .map(({ member, shifts }) => {
-                    const bits = shifts
-                      .map(
-                        (s) =>
-                          `${esc(s.start)}–${esc(s.end)} ${esc(s.label)}${s.note ? " · " + esc(s.note) : ""}`
-                      )
-                      .join("<br>");
-                    return `<div class="who">${avatarHTML(member, 40)}<div><strong>${esc(member.name)}</strong><div class="small muted">${bits}</div></div></div>`;
-                  })
+            state.calendars.length > 1
+              ? `<div class="pills">${state.calendars
+                  .map(
+                    (c) =>
+                      `<button type="button" class="pill ${selected && selected.id === c.id ? "on" : ""}" data-act="select-cal" data-id="${esc(c.id)}"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</button>`
+                  )
                   .join("")}</div>`
-              : `<div class="empty"><div class="big">🍵</div>No one has a shift today.</div>`
+              : ""
           }
-        </section>
-        <section class="card">
-          <div class="section-head">
-            <h2>This month</h2>
-            <button class="btn ghost sm" data-act="nav" data-to="finance">Money</button>
+          <iframe class="cal-frame compact" src="${esc(selected.embed)}" title="${esc(selected.name)}" loading="lazy"></iframe>
+        </section>`;
+
+    return shell(
+      greeting(p.hour),
+      `
+      <div class="stats-4">
+        <article class="stat-card">
+          <div>
+            <p class="eyebrow">Calendars</p>
+            <p class="stat-num">${state.calendars.length}</p>
           </div>
-          <div class="stack">
-            <div class="row"><span class="muted">Income</span><strong class="grow right">${esc(baht(income))}</strong></div>
-            <div class="row"><span class="muted">Expenses</span><strong class="grow right">${esc(baht(expense))}</strong></div>
-            <div class="hr"></div>
-            <div class="row"><span>Balance</span><strong class="grow right">${esc(baht(income - expense))}</strong></div>
+          <span class="bubble indigo">${icon("calendar")}</span>
+        </article>
+        <article class="stat-card">
+          <div>
+            <p class="eyebrow">On shift</p>
+            <p class="stat-num">${workingToday(iso).length} today</p>
           </div>
-        </section>
+          <span class="bubble sky">${icon("briefcase")}</span>
+        </article>
+        <article class="stat-card">
+          <div>
+            <p class="eyebrow">${cap > 0 ? "Budget left" : "This month"}</p>
+            <p class="stat-num ${left < 0 ? "neg" : left > 0 ? "pos" : ""}">${esc(baht(left))}</p>
+          </div>
+          <span class="bubble emerald">${icon("wallet")}</span>
+        </article>
+        <article class="stat-card">
+          <div>
+            <p class="eyebrow">Chores left</p>
+            <p class="stat-num">${openChores}</p>
+          </div>
+          <span class="bubble amber">${icon("checks")}</span>
+        </article>
       </div>
-      <section class="card" style="margin-top:14px">
-        <div class="section-head">
-          <h2>Upcoming from lists</h2>
-          <button class="btn ghost sm" data-act="nav" data-to="lists">Lists</button>
+      <div class="bento">
+        <div class="stack-lg">
+          ${calCard}
+          <section class="card">
+            <div class="section-head">
+              <h2>${icon("briefcase", "c-sky")} Work this week</h2>
+              <button type="button" class="btn ghost sm" data-act="nav" data-to="work">Full week</button>
+            </div>
+            ${
+              weekCards.length
+                ? `<div class="shift-mini">${weekCards
+                    .map(
+                      ({ m, shifts, onToday }) => `
+                  <div class="shift-card">
+                    ${avatarHTML(m, 36)}
+                    <div class="grow">
+                      <strong>${esc(m.name)}</strong>
+                      <div class="small muted">${shifts.map((s) => esc(describeShift(s))).join("<br>")}</div>
+                    </div>
+                    ${onToday ? `<span class="tag">Today</span>` : ""}
+                  </div>`
+                    )
+                    .join("")}</div>`
+                : `<div class="empty"><p>No shifts this week. Add them on Work.</p></div>`
+            }
+          </section>
         </div>
-        ${
-          upcoming.length
-            ? upcoming
-                .map((i) => {
-                  const m = memberById(i.assigneeId);
-                  const tag = i.list === "shopping" ? "Shopping" : i.list === "chores" ? "Chore" : "To-do";
-                  return `<div class="item">
-                    <span class="small faint" style="width:76px;flex-shrink:0">${esc(tag)}</span>
-                    <span class="txt grow">${esc(i.text)}</span>
-                    ${m ? avatarHTML(m, 28) : ""}
-                  </div>`;
-                })
-                .join("")
-            : `<div class="empty"><div class="big">📝</div>Lists are empty. Add shopping, to-dos or chores when you are ready.</div>`
-        }
-      </section>`
+        <div class="stack-lg">
+          <section class="card">
+            <div class="section-head">
+              <h2>${icon("wallet", "c-emerald")} Family finance</h2>
+              <button type="button" class="btn sm" data-act="add-tx">Add</button>
+            </div>
+            <div class="money-hero">
+              <div class="row" style="justify-content:space-between;align-items:flex-start">
+                <div>
+                  <p class="mh-kicker">Net this month</p>
+                  <p class="mh-balance">${esc(baht(income - expense))}</p>
+                </div>
+                <span class="mh-month">${esc(formatMonth(mk))}</span>
+              </div>
+              <div class="mh-split">
+                <div><span>Income</span><strong class="in">${esc(baht(income))}</strong></div>
+                <div><span>Expenses</span><strong class="out">${esc(baht(expense))}</strong></div>
+              </div>
+              ${
+                cap > 0
+                  ? `<div class="mh-foot">
+                      <div class="row"><span>Budgets ${esc(baht(cap))}</span><span>${pct}%</span></div>
+                      <div class="bar ${over ? "over" : ""}"><span style="width:${pct}%"></span></div>
+                    </div>`
+                  : `<p class="mh-hint">No category budgets for this month yet.</p>`
+              }
+            </div>
+            <div class="scroll-list">
+              ${
+                recent.length
+                  ? recent
+                      .map((t) => {
+                        const m = memberById(t.memberId);
+                        const sign = t.type === "income" ? "+" : "−";
+                        return `<button type="button" class="tx" data-act="edit-tx" data-id="${esc(t.id)}">
+                          <div>
+                            <strong>${esc(t.category || t.type)}</strong>
+                            <div class="small muted">${esc(t.date)}${m ? " · " + esc(m.name) : ""}${t.note ? " · " + esc(t.note) : ""}</div>
+                          </div>
+                          <div class="amt ${t.type === "income" ? "in" : "out"}">${sign}${esc(baht(t.amount))}</div>
+                        </button>`;
+                      })
+                      .join("")
+                  : `<div class="empty"><p>No income or expenses this month.</p></div>`
+              }
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn ghost sm" data-act="nav" data-to="finance">Open money</button>
+            </div>
+          </section>
+          <section class="card">
+            <div class="section-head">
+              <h2>${icon("utensils", "c-orange")} Weekly meals</h2>
+            </div>
+            ${mealsEditorHTML()}
+          </section>
+          <section class="card">
+            <div class="section-head">
+              <h2>${icon("checks", "c-amber")} Lists</h2>
+              <button type="button" class="btn ghost sm" data-act="nav" data-to="lists">All lists</button>
+            </div>
+            <div class="pills">
+              ${[
+                ["chores", "Chores"],
+                ["shopping", "Shopping"],
+                ["todo", "To-do"],
+              ]
+                .map(
+                  ([id, label]) =>
+                    `<button type="button" class="pill ${quickTab === id ? "on" : ""}" data-act="quick-tab" data-tab="${id}">${label}</button>`
+                )
+                .join("")}
+            </div>
+            <form class="quick-form" data-form="add-item">
+              <input type="hidden" name="list" value="${esc(quickTab)}" />
+              <input name="text" type="text" required maxlength="140" placeholder="Add an item" aria-label="New item" />
+              ${memberOptions("", `<option value="">Anyone</option>`).replace(
+                'name="memberId"',
+                'name="assigneeId" aria-label="Assigned to"'
+              )}
+              <button class="btn sm" type="submit">Add</button>
+            </form>
+            <div class="scroll-list">
+              ${
+                quickItems.length
+                  ? quickItems
+                      .map((i) => {
+                        const m = memberById(i.assigneeId);
+                        return `<div class="item ${i.done ? "done" : ""}">
+                          <input class="check" type="checkbox" ${i.done ? "checked" : ""} data-act="toggle-item" data-id="${esc(i.id)}" aria-label="Done" />
+                          <div class="grow">
+                            <div class="txt">${esc(i.text)}</div>
+                            ${m ? `<div class="small muted">${esc(m.name)}</div>` : ""}
+                          </div>
+                          <button type="button" class="text-btn" data-act="delete-item" data-id="${esc(i.id)}" aria-label="Delete">✕</button>
+                        </div>`;
+                      })
+                      .join("")
+                  : `<div class="empty"><p>Nothing here yet.</p></div>`
+              }
+            </div>
+          </section>
+          <section class="fridge">
+            <div class="section-head">
+              <h2>${icon("pin", "c-amber")} Fridge notes</h2>
+              <button type="button" class="btn sm" data-act="add-note">Post note</button>
+            </div>
+            ${
+              state.notes.length
+                ? `<div class="scroll-list">${state.notes
+                    .map((n) => {
+                      const m = memberById(n.memberId);
+                      return `<div class="item">
+                        <div class="grow">
+                          <div class="txt">${esc(n.text)}</div>
+                          ${m ? `<div class="small">${esc(m.name)}</div>` : ""}
+                        </div>
+                        <button type="button" class="text-btn" data-act="edit-note" data-id="${esc(n.id)}">Edit</button>
+                        <button type="button" class="text-btn" data-act="delete-note" data-id="${esc(n.id)}">Delete</button>
+                      </div>`;
+                    })
+                    .join("")}</div>`
+                : `<div class="empty"><p>No notes on the fridge.</p></div>`
+            }
+          </section>
+        </div>
+      </div>`,
+      `${formatLong(iso)} · Chiang Rai`
     );
   }
 
@@ -520,12 +799,14 @@
       </div>
       <div class="row" style="margin:14px 0">
         <button class="btn" data-act="add-calendar">Add calendar</button>
-        <button class="pill ${view === "single" ? "on" : ""}" data-act="cal-view" data-view="single">One at a time</button>
-        <button class="pill ${view === "stack" ? "on" : ""}" data-act="cal-view" data-view="stack">All stacked</button>
+        <div class="pills" style="margin:0">
+          <button class="pill ${view === "single" ? "on" : ""}" data-act="cal-view" data-view="single">One at a time</button>
+          <button class="pill ${view === "stack" ? "on" : ""}" data-act="cal-view" data-view="stack">All stacked</button>
+        </div>
       </div>
       ${
         !state.calendars.length
-          ? `<div class="card empty"><div class="big">📅</div>No calendars yet. Paste a Google Calendar embed link to show it on this page.</div>`
+          ? `<div class="card empty"><p>No calendars yet. Paste a Google Calendar embed link to show it on this page.</p></div>`
           : `
         ${
           view === "single"
@@ -679,13 +960,22 @@
   function listsView() {
     const tab = state.settings.listTab || "shopping";
     const tabs = [
-      ["shopping", "🛒 Shopping"],
-      ["todo", "✓ To-do"],
-      ["chores", "🧹 Chores"],
-      ["notes", "📌 Notes"],
+      ["shopping", "Shopping"],
+      ["todo", "To-do"],
+      ["chores", "Chores"],
+      ["notes", "Notes"],
+      ["meals", "Meals"],
     ];
     let body = "";
-    if (tab === "notes") {
+    if (tab === "meals") {
+      body = `
+        <section class="card">
+          <div class="section-head">
+            <h2>${icon("utensils", "c-orange")} Weekly meals</h2>
+          </div>
+          ${mealsEditorHTML()}
+        </section>`;
+    } else if (tab === "notes") {
       body = `
         <button class="btn" data-act="add-note" style="margin-bottom:12px">Add note</button>
         ${
@@ -705,7 +995,7 @@
                   </article>`;
                 })
                 .join("")}</div>`
-            : `<div class="card empty"><div class="big">📌</div>No notes yet. Pin a reminder for the household.</div>`
+            : `<div class="card empty"><p>No notes yet. Pin a reminder for the household.</p></div>`
         }`;
     } else {
       const items = state.items.filter((i) => i.list === tab);
@@ -714,7 +1004,7 @@
           <input type="hidden" name="list" value="${esc(tab)}" />
           <div class="field">
             <label for="item-text">New item</label>
-            <input id="item-text" name="text" type="text" required maxlength="140" placeholder="${tab === "shopping" ? "Milk, rice…" : tab === "chores" ? "Take out rubbish…" : "Something to do…"}" />
+            <input id="item-text" name="text" type="text" required maxlength="140" placeholder="${tab === "shopping" ? "Add an item" : tab === "chores" ? "Add a chore" : "Add a to-do"}" />
           </div>
           <div class="field">
             <label for="item-who">Assigned to</label>
@@ -739,7 +1029,7 @@
                     </div>`;
                   })
                   .join("")
-              : `<div class="empty"><div class="big">✨</div>Nothing here yet.</div>`
+              : `<div class="empty"><p>Nothing here yet.</p></div>`
           }
         </section>`;
     }
@@ -892,7 +1182,7 @@
                   </button>`;
                 })
                 .join("")
-            : `<div class="empty"><div class="big">฿</div>No income or expenses this month.</div>`
+            : `<div class="empty"><p>No income or expenses this month.</p></div>`
         }
       </section>`
     );
@@ -922,7 +1212,7 @@
           </section>`
                 )
                 .join("")
-            : `<div class="card empty">No family members yet.</div>`
+            : `<div class="card empty"><p>No family members yet.</p></div>`
         }
       </div>`
     );
@@ -961,15 +1251,13 @@
   function startClock() {
     clearInterval(clockTimer);
     clockTimer = null;
-    if (route !== "home" || !state.members.length) return;
     const tick = () => {
       const el = $("#live-clock");
       if (!el) return;
-      const p = tzParts();
-      el.textContent = `${p.hour}:${p.minute}:${p.second}`;
+      el.textContent = clockLine();
     };
     tick();
-    clockTimer = setInterval(tick, 1000);
+    if ($("#live-clock")) clockTimer = setInterval(tick, 1000);
   }
 
   function render() {
@@ -1039,7 +1327,7 @@
         <label class="row"><input type="checkbox" name="repeat" ${s.repeat || s.repeat === undefined ? "checked" : ""} /> Repeat every week</label>
       </div>
       <div class="field"><label>Note (time zone, location…)</label>
-        <input name="note" type="text" maxlength="80" placeholder="e.g. Europe/Brussels 08:00–16:00" value="${esc(s.note || "")}" />
+        <input name="note" type="text" maxlength="80" placeholder="Time zone or place" value="${esc(s.note || "")}" />
       </div>
       ${s.id ? `<input type="hidden" name="id" value="${esc(s.id)}" />` : ""}`;
   }
@@ -1167,6 +1455,7 @@
           items: s.items || [],
           notes: s.notes || [],
           tx: s.tx || [],
+          meals: normalizeMeals(s.meals),
           categories: Array.isArray(s.categories) && s.categories.length ? s.categories : d.categories,
           budgets: s.budgets && typeof s.budgets === "object" ? s.budgets : {},
           settings: { ...d.settings, ...(s.settings || {}) },
@@ -1188,15 +1477,19 @@
     const act = t.dataset.act;
 
     if (act === "nav") setRoute(t.dataset.to);
-    if (act === "open-nav") {
-      navOpen = true;
-      render();
-    }
-    if (act === "close-nav") {
-      navOpen = false;
-      render();
-    }
     if (act === "close-modal") closeModal();
+    if (act === "toggle-theme") {
+      const cur = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      state.settings.theme = cur === "dark" ? "light" : "dark";
+      persist();
+    }
+    if (act === "quick-tab") {
+      const tab = t.dataset.tab;
+      if (tab === "shopping" || tab === "todo" || tab === "chores") {
+        state.settings.quickTab = tab;
+        persist();
+      }
+    }
 
     if (act === "pick-color") {
       const wrap = t.closest(".swatches");
@@ -1492,7 +1785,7 @@
     if (act === "clear-data") {
       openModal({
         title: "Clear all data?",
-        body: `<p>This removes members, calendars, shifts, lists, notes and money from this browser. Export a backup first if you may need it.</p>`,
+        body: `<p>This removes members, calendars, shifts, lists, notes, meals and money from this browser. Export a backup first if you may need it.</p>`,
         ok: "Clear everything",
         danger: true,
         onOk: () => {
@@ -1508,8 +1801,23 @@
     }
   });
 
+  function writeMeal(el, trim) {
+    if (!el || el.dataset?.act !== "meal") return;
+    const i = Number(el.dataset.day);
+    if (!Array.isArray(state.meals) || i < 0 || i > 6) return;
+    let v = String(el.value || "").slice(0, 80);
+    if (trim) v = v.trim();
+    if (trim && el.value !== v) el.value = v;
+    if (state.meals[i] === v) return;
+    state.meals[i] = v;
+    save();
+  }
+
+  document.addEventListener("input", (e) => writeMeal(e.target, false));
+
   document.addEventListener("change", (e) => {
     const t = e.target;
+    writeMeal(t, true);
     if (t.dataset.act === "month") {
       state.settings.month = t.value || monthKey();
       persist();
@@ -1551,13 +1859,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if ($("#modal").open) closeModal();
-      else if (navOpen) {
-        navOpen = false;
-        render();
-      }
-    }
+    if (e.key === "Escape" && $("#modal").open) closeModal();
   });
 
   $("#modal").addEventListener("click", (e) => {
@@ -1566,7 +1868,6 @@
 
   window.addEventListener("hashchange", () => {
     readHash();
-    navOpen = false;
     render();
   });
 
